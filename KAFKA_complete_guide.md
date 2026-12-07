@@ -1,7 +1,7 @@
 ## NOTES:
-### - Kafka data (payload) is generally in JSON format, but can be any other like csv, txt, avro etc. 
-### - Kafka stores messages as bytes (binary data), regardless of the original format. Then we convert it into readable format. 
-### - Kafka → readStream → Binary → String (JSON text) → JSON Parsing → Structured DataFrame → Delta Table.
+##### - Kafka data (payload) is generally in JSON format, but can be any other like csv, txt, avro etc. 
+##### - Kafka stores messages as bytes (binary data), regardless of the original format. Then we convert it into readable format. 
+##### - Kafka → readStream → Binary → String (JSON text) → JSON Parsing → Structured DataFrame → Delta Table.
 
 ----------------------------------------------
 # KAFKA Guide
