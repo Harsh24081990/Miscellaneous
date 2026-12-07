@@ -785,6 +785,84 @@ Kafka sinks may write duplicate messages during retries, so downstream consumers
 For very large or complex production pipelines, Lakeflow Declarative Pipelines can provide a higher-level way of developing and managing streaming ingestion pipelines.
 
 ---
+# WRITE OUTPUT MODES
+In Spark Structured Streaming, `df.writeStream.outputMode()`**&#x20;supports 3 modes:**
+
+1. **Append**
+2. **Update**
+3. **Complete**
+
+These modes determine **which rows are written to the output after each micro-batch**.
+
+## **1. Comparison**
+
+| Mode         | What it does                                                | Common use              |
+| ------------ | ----------------------------------------------------------- | ----------------------- |
+| **Append**   | Outputs only newly added result rows                        | Kafka → Delta ingestion |
+| **Update**   | Outputs only rows updated since the previous trigger        | Streaming aggregations  |
+| **Complete** | Outputs the entire updated result table after every trigger | Streaming aggregations  |
+
+## **2. Example**
+
+Suppose Kafka sends the following events:
+
+**Micro-batch 1:**
+
+| Department | Salary |
+| ---------- | ------ |
+| IT         | 1000   |
+| HR         | 2000   |
+
+**Micro-batch 2:**
+
+| Department | Salary |
+| ---------- | ------ |
+| IT         | 3000   |
+
+Assume we are performing:
+
+```
+df_result = df.groupBy("department").sum("salary")
+```
+
+Here is how the output modes differ:
+
+AppendUpdateComplete
+
+**Update Mode — output from micro-batch 2**
+
+| Department | Updated total |
+| ---------- | ------------- |
+| IT         | 4000          |
+
+Only IT is emitted because its aggregate changed. HR remains 2000 in Spark's aggregation state but is not emitted again.
+
+## **3. Syntax**
+
+```
+df.writeStream \    .outputMode("append") \    .option("checkpointLocation", checkpoint_path) \    .toTable("main.bronze.orders")
+```
+
+You can replace `"append"` with `"update"` or `"complete"` when the streaming query and destination support that mode.
+
+**Important for Databricks:** Delta Lake streaming sinks support **Append and Complete**, but not Update mode directly. For updating existing Delta table records, use `foreachBatch()` with `MERGE INTO` where appropriate.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn
+
+
+
+### **Interview takeaway**
+
+- **Append:** Only new finalized rows.
+- **Update:** Only new or modified result rows.
+- **Complete:** Entire aggregation result after every trigger.
+
+For a typical **Kafka → Databricks Bronze Delta table** pipeline, use **Append mode (default)**.
+
+-------------------
+
 
 ## 14. Common Interview Questions
 
