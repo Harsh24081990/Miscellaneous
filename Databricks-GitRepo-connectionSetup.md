@@ -9,7 +9,7 @@
 5. Select **GitHub** as the Git provider.
 6. Choose an authentication method:
    - **OAuth / GitHub App (Recommended):** Authorize Databricks to access GitHub.
-   - **Personal Access Token (PAT):** Enter your GitHub username and PAT.
+   - **Personal Access Token (PAT):** Enter your GitHub username and PAT. **(Get it from Github --> user --> setting ---> developer settting -- Personal Access Tokens -- Generate new PAT (Classic) --> Copy the key.)**
 7. Click **Save** or complete the authorization process.
 
 ## **Step 2: Create a Git folder in Databricks**
